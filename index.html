@@ -4,92 +4,165 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مخزني | إدارة مصنع الشنط</title>
+<title>مخزني - إدارة مصنع الشنط</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f5f9;color:#202b3c;font-family:Arial,sans-serif}
-header{background:#172b4d;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
-header h2{margin:0 0 8px}
-header p{margin:0;color:#d5deeb}
-main{padding:18px;max-width:650px;margin:auto}
-.card{background:white;padding:18px;border-radius:15px;margin-bottom:14px;box-shadow:0 3px 12px #172b4d0d}
-h3{margin-top:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.item{background:white;padding:18px 12px;border-radius:14px;text-align:center;border:1px solid #e5eaf1}
-.item span{font-size:25px;display:block;margin-bottom:9px}
-.item b{font-size:14px}
-input{width:100%;padding:13px;margin:7px 0;border:1px solid #dce2ea;border-radius:9px;font-size:15px}
-button{background:#176b57;color:white;border:0;padding:13px;border-radius:9px;width:100%;font-size:16px;margin-top:9px}
-button.secondary{background:#e8edf4;color:#172b4d}
-#app{display:none}
-#message{color:#b42318;font-size:14px}
-footer{text-align:center;color:#8490a0;padding:20px;font-size:12px}
+body{margin:0;background:#f2f5f9;color:#172b4d;font-family:Arial}
+header{background:#172b4d;color:white;padding:18px}
+main{max-width:800px;margin:auto;padding:15px}
+.card{background:white;padding:16px;border-radius:13px;margin:12px 0;box-shadow:0 2px 9px #0001}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.item,button{border:0;border-radius:10px;padding:15px;background:#176b57;color:white;font-size:15px;cursor:pointer}
+.item{background:white;color:#172b4d;border:1px solid #ddd;min-height:75px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccd3df;border-radius:8px;font-size:15px}
+button{width:100%;margin-top:8px}
+.secondary{background:#e8edf4;color:#172b4d}
+.hidden{display:none}
+small{color:#65758b}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #eee;text-align:right}
 </style>
 </head>
 <body>
 <header>
-<h2>مخزني</h2>
+<h2>مخزني 👜</h2>
 <p>نظام إدارة مصنع الشنط</p>
 </header>
 <main>
 <section id="login" class="card">
 <h3>تسجيل دخول المدير</h3>
-<p>سجّل الدخول بحساب المصنع.</p>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
 <button onclick="login()">تسجيل الدخول</button>
 <p id="message"></p>
 </section>
-<section id="app">
+
+<section id="app" class="hidden">
 <div class="card">
-<h3>أهلاً بك في إدارة المصنع 👋</h3>
-<p>إدارة المخزون والإنتاج والمبيعات والحسابات من مكان واحد.</p>
+<h3>لوحة التحكم</h3>
+<p>أهلاً بك في نظام إدارة المصنع</p>
 </div>
-<h3>الأقسام الرئيسية</h3>
-<div class="grid">
-<div class="item"><span>📦</span><b>المخازن والخامات</b></div>
-<div class="item"><span>👜</span><b>المنتجات</b></div>
-<div class="item"><span>🏭</span><b>أوامر الإنتاج</b></div>
-<div class="item"><span>👷</span><b>الموظفون</b></div>
-<div class="item"><span>🛒</span><b>المشتريات</b></div>
-<div class="item"><span>💰</span><b>المبيعات</b></div>
-<div class="item"><span>🧾</span><b>المصروفات</b></div>
-<div class="item"><span>📊</span><b>التقارير</b></div>
-<div class="item"><span>👥</span><b>العملاء والموردون</b></div>
-<div class="item"><span>⚙️</span><b>الإعدادات</b></div>
+<div class="grid" id="menu">
+<button class="item" onclick="openPage('parties')">👥 العملاء والموردون</button>
+<button class="item" onclick="openPage('materials')">📦 الخامات والمخازن</button>
+<button class="item" onclick="openPage('products')">👜 المنتجات والموديلات</button>
+<button class="item" onclick="openPage('purchases')">🛒 المشتريات</button>
+<button class="item" onclick="openPage('production')">🏭 أوامر الإنتاج</button>
+<button class="item" onclick="openPage('employees')">👷 الموظفون</button>
+<button class="item" onclick="openPage('sales')">💰 المبيعات</button>
+<button class="item" onclick="openPage('finance')">🧾 الحسابات والمصروفات</button>
 </div>
-<div class="card" style="margin-top:16px">
+
+<section id="parties" class="card hidden">
+<h3>العملاء والموردون</h3>
+<input id="pname" placeholder="الاسم">
+<select id="ptype">
+<option value="customer">عميل</option>
+<option value="supplier">مورد</option>
+<option value="both">عميل ومورد</option>
+</select>
+<input id="pphone" placeholder="رقم الهاتف">
+<input id="paddress" placeholder="العنوان">
+<textarea id="pnotes" placeholder="ملاحظات"></textarea>
+<button onclick="saveParty()">حفظ البيانات</button>
+<p id="pmessage"></p>
+<hr>
+<button class="secondary" onclick="loadParties()">تحديث القائمة</button>
+<div style="overflow:auto">
+<table>
+<thead><tr><th>الاسم</th><th>النوع</th><th>الهاتف</th></tr></thead>
+<tbody id="partyList"></tbody>
+</table>
+</div>
+<button class="secondary" onclick="home()">رجوع للأقسام</button>
+</section>
+
+<section id="other" class="card hidden">
+<h3 id="otherTitle"></h3>
+<p>سيتم تفعيل هذا القسم وربطه بقاعدة البيانات في الخطوة التالية.</p>
+<button class="secondary" onclick="home()">رجوع للأقسام</button>
+</section>
+
 <button class="secondary" onclick="logout()">تسجيل الخروج</button>
-</div>
 </section>
 </main>
-<footer>نظام إدارة مصنع الشنط © 2026</footer>
+
 <script>
-const SUPABASE_URL="https://rmshacabufqawgjcmgdv.supabase.co";
-const SUPABASE_KEY="sb_publishable_3-01z66huRgCgAB1CxRRVQ_FuPJVuhC";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const URL="https://rmshacabufqawgjcmgdv.supabase.co";
+const KEY="sb_publishable_3-01z66huRgCgAB1CxRRVQ_FuPJVuhC";
+const db=window.supabase.createClient(URL,KEY);
+
 async function login(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const message=document.getElementById("message");
-message.textContent="جارٍ تسجيل الدخول...";
-const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error){message.textContent="تعذر الدخول: "+error.message;return;}
+const m=document.getElementById("message");
+m.textContent="جارٍ تسجيل الدخول...";
+const {error}=await db.auth.signInWithPassword({
+email:document.getElementById("email").value.trim(),
+password:document.getElementById("password").value
+});
+if(error){m.textContent="خطأ: "+error.message;return;}
 showApp();
 }
 function showApp(){
-document.getElementById("login").style.display="none";
-document.getElementById("app").style.display="block";
+document.getElementById("login").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+}
+function home(){
+document.getElementById("menu").classList.remove("hidden");
+document.getElementById("parties").classList.add("hidden");
+document.getElementById("other").classList.add("hidden");
+}
+function openPage(page){
+document.getElementById("menu").classList.add("hidden");
+document.getElementById("parties").classList.add("hidden");
+document.getElementById("other").classList.add("hidden");
+if(page==="parties"){
+document.getElementById("parties").classList.remove("hidden");
+loadParties();
+}else{
+const names={materials:"الخامات والمخازن",products:"المنتجات والموديلات",purchases:"المشتريات",production:"أوامر الإنتاج",employees:"الموظفون",sales:"المبيعات",finance:"الحسابات والمصروفات"};
+document.getElementById("otherTitle").textContent=names[page];
+document.getElementById("other").classList.remove("hidden");
+}
+}
+async function saveParty(){
+const name=document.getElementById("pname").value.trim();
+if(!name){alert("اكتب الاسم");return;}
+const row={
+name,
+party_type:document.getElementById("ptype").value,
+phone:document.getElementById("pphone").value.trim(),
+address:document.getElementById("paddress").value.trim(),
+notes:document.getElementById("pnotes").value.trim()
+};
+const {error}=await db.from("parties").insert(row);
+const msg=document.getElementById("pmessage");
+if(error){msg.textContent="تعذر الحفظ: "+error.message;return;}
+msg.textContent="تم الحفظ بنجاح";
+["pname","pphone","paddress","pnotes"].forEach(id=>document.getElementById(id).value="");
+loadParties();
+}
+async function loadParties(){
+const list=document.getElementById("partyList");
+list.innerHTML="<tr><td colspan='3'>جارٍ التحميل...</td></tr>";
+const {data,error}=await db.from("parties").select("name,party_type,phone").order("created_at",{ascending:false});
+if(error){list.innerHTML="<tr><td colspan='3'>خطأ في تحميل البيانات: "+error.message+"</td></tr>";return;}
+list.innerHTML="";
+data.forEach(p=>{
+const tr=document.createElement("tr");
+[p.name,p.party_type,p.phone||"-"].forEach(v=>{
+const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
+});
+list.appendChild(tr);
+});
+if(!data.length)list.innerHTML="<tr><td colspan='3'>لا توجد بيانات حتى الآن</td></tr>";
 }
 async function logout(){
 await db.auth.signOut();
-document.getElementById("app").style.display="none";
-document.getElementById("login").style.display="block";
+document.getElementById("app").classList.add("hidden");
+document.getElementById("login").classList.remove("hidden");
 }
-db.auth.getSession().then(({data})=>{
-if(data.session)showApp();
-});
+db.auth.getSession().then(({data})=>{if(data.session)showApp();});
 </script>
 </body>
 </html>
