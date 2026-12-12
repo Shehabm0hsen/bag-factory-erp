@@ -142,7 +142,16 @@ msg.textContent="تم الحفظ بنجاح";
 ["pname","pphone","paddress","pnotes"].forEach(id=>document.getElementById(id).value="");
 loadParties();
 }
-async function loadParties(){
+async function login(){
+const m=document.getElementById("message");
+m.textContent="جارٍ تسجيل الدخول...";
+const {error}=await db.auth.signInWithPassword({
+email:document.getElementById("email").value.trim(),
+password:document.getElementById("password").value
+});
+if(error){m.textContent="خطأ: "+error.message;return;}
+showApp();
+}
 const list=document.getElementById("partyList");
 list.innerHTML="<tr><td colspan='3'>جارٍ التحميل...</td></tr>";
 const {data,error}=await db.from("parties").select("name,party_type,phone").order("created_at",{ascending:false});
