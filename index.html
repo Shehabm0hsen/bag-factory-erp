@@ -9,17 +9,16 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f5f9;color:#172b4d;font-family:Arial}
-header{background:#172b4d;color:white;padding:18px}
-main{max-width:800px;margin:auto;padding:15px}
-.card{background:white;padding:16px;border-radius:13px;margin:12px 0;box-shadow:0 2px 9px #0001}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.item,button{border:0;border-radius:10px;padding:15px;background:#176b57;color:white;font-size:15px;cursor:pointer}
-.item{background:white;color:#172b4d;border:1px solid #ddd;min-height:75px}
-input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccd3df;border-radius:8px;font-size:15px}
-button{width:100%;margin-top:8px}
+header{background:#172b4d;color:white;padding:20px}
+main{max-width:750px;margin:auto;padding:15px}
+.card{background:white;padding:18px;border-radius:13px;margin:12px 0;box-shadow:0 2px 9px #0001}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{background:white;color:#172b4d;border:1px solid #ddd;border-radius:10px;padding:20px 8px;cursor:pointer}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #ccd3df;border-radius:8px;font-size:15px}
+button{border:0;border-radius:9px;padding:14px;background:#176b57;color:white;font-size:15px;width:100%;margin-top:8px;cursor:pointer}
 .secondary{background:#e8edf4;color:#172b4d}
-.hidden{display:none}
-small{color:#65758b}
+.hidden{display:none!important}
+#message,#pmessage{white-space:pre-wrap;overflow-wrap:anywhere;color:#b42318}
 table{width:100%;border-collapse:collapse}
 td,th{padding:10px;border-bottom:1px solid #eee;text-align:right}
 </style>
@@ -32,26 +31,27 @@ td,th{padding:10px;border-bottom:1px solid #eee;text-align:right}
 <main>
 <section id="login" class="card">
 <h3>تسجيل دخول المدير</h3>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button onclick="login()">تسجيل الدخول</button>
+<input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="username">
+<input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+<button id="loginBtn" type="button" onclick="login()">تسجيل الدخول</button>
 <p id="message"></p>
 </section>
 
 <section id="app" class="hidden">
 <div class="card">
-<h3>لوحة التحكم</h3>
-<p>أهلاً بك في نظام إدارة المصنع</p>
+<h3>أهلاً بك في مخزني 👋</h3>
+<p>إدارة مصنع الشنط</p>
 </div>
+
 <div class="grid" id="menu">
 <button class="item" onclick="openPage('parties')">👥 العملاء والموردون</button>
 <button class="item" onclick="openPage('materials')">📦 الخامات والمخازن</button>
 <button class="item" onclick="openPage('products')">👜 المنتجات والموديلات</button>
 <button class="item" onclick="openPage('purchases')">🛒 المشتريات</button>
-<button class="item" onclick="openPage('production')">🏭 أوامر الإنتاج</button>
+<button class="item" onclick="openPage('production')">🏭 الإنتاج</button>
 <button class="item" onclick="openPage('employees')">👷 الموظفون</button>
 <button class="item" onclick="openPage('sales')">💰 المبيعات</button>
-<button class="item" onclick="openPage('finance')">🧾 الحسابات والمصروفات</button>
+<button class="item" onclick="openPage('finance')">🧾 الحسابات</button>
 </div>
 
 <section id="parties" class="card hidden">
@@ -67,7 +67,6 @@ td,th{padding:10px;border-bottom:1px solid #eee;text-align:right}
 <textarea id="pnotes" placeholder="ملاحظات"></textarea>
 <button onclick="saveParty()">حفظ البيانات</button>
 <p id="pmessage"></p>
-<hr>
 <button class="secondary" onclick="loadParties()">تحديث القائمة</button>
 <div style="overflow:auto">
 <table>
@@ -75,103 +74,193 @@ td,th{padding:10px;border-bottom:1px solid #eee;text-align:right}
 <tbody id="partyList"></tbody>
 </table>
 </div>
-<button class="secondary" onclick="home()">رجوع للأقسام</button>
+<button class="secondary" onclick="home()">رجوع</button>
 </section>
 
 <section id="other" class="card hidden">
 <h3 id="otherTitle"></h3>
-<p>سيتم تفعيل هذا القسم وربطه بقاعدة البيانات في الخطوة التالية.</p>
+<p>هذا القسم سيتم تفعيله وربطه بقاعدة البيانات في المراحل التالية.</p>
 <button class="secondary" onclick="home()">رجوع للأقسام</button>
 </section>
-
 <button class="secondary" onclick="logout()">تسجيل الخروج</button>
 </section>
 </main>
 
 <script>
-const URL="https://rmshacabufqawgjcmgdv.supabase.co";
-const KEY="sb_publishable_3-01z66huRgCgAB1CxRRVQ_FuPJVuhC";
-const db=window.supabase.createClient(URL,KEY);
+const SUPABASE_URL="https://rmshacabufqawgjcmgdv.supabase.co";
+const SUPABASE_KEY="sb_publishable_3-01z66huRgCgAB1CxRRVQ_FuPJVuhC";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function showError(message){
+document.getElementById("message").textContent=message;
+}
 
 async function login(){
-const m=document.getElementById("message");
-m.textContent="جارٍ تسجيل الدخول...";
-const {error}=await db.auth.signInWithPassword({
-email:document.getElementById("email").value.trim(),
-password:document.getElementById("password").value
-});
-if(error){m.textContent="خطأ: "+error.message;return;}
-showApp();
+const btn=document.getElementById("loginBtn");
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+
+if(!email || !password){
+showError("اكتب البريد الإلكتروني وكلمة المرور");
+return;
 }
+
+if(!navigator.onLine){
+showError("مفيش اتصال بالإنترنت. تأكد من الشبكة.");
+return;
+}
+
+btn.disabled=true;
+btn.textContent="جارٍ الاتصال...";
+showError("جارٍ التحقق من الحساب...");
+
+try{
+const result=await Promise.race([
+db.auth.signInWithPassword({email,password}),
+new Promise((_,reject)=>setTimeout(
+()=>reject(new Error("الاتصال استغرق وقتاً طويلاً. حاول مرة أخرى.")),12000
+))
+]);
+
+if(result.error){
+showError("فشل تسجيل الدخول:\n"+result.error.message);
+return;
+}
+
+if(!result.data.session){
+showError("لم يتم إنشاء جلسة دخول. حاول مرة أخرى.");
+return;
+}
+
+showApp();
+}catch(error){
+showError("حدث خطأ:\n"+(error.message||String(error)));
+}finally{
+btn.disabled=false;
+btn.textContent="تسجيل الدخول";
+}
+}
+
 function showApp(){
 document.getElementById("login").classList.add("hidden");
 document.getElementById("app").classList.remove("hidden");
+home();
 }
+
 function home(){
 document.getElementById("menu").classList.remove("hidden");
 document.getElementById("parties").classList.add("hidden");
 document.getElementById("other").classList.add("hidden");
 }
+
 function openPage(page){
 document.getElementById("menu").classList.add("hidden");
 document.getElementById("parties").classList.add("hidden");
 document.getElementById("other").classList.add("hidden");
+
 if(page==="parties"){
 document.getElementById("parties").classList.remove("hidden");
 loadParties();
-}else{
-const names={materials:"الخامات والمخازن",products:"المنتجات والموديلات",purchases:"المشتريات",production:"أوامر الإنتاج",employees:"الموظفون",sales:"المبيعات",finance:"الحسابات والمصروفات"};
+return;
+}
+
+const names={
+materials:"الخامات والمخازن",
+products:"المنتجات والموديلات",
+purchases:"المشتريات",
+production:"أوامر الإنتاج",
+employees:"الموظفون",
+sales:"المبيعات",
+finance:"الحسابات والمصروفات"
+};
+
 document.getElementById("otherTitle").textContent=names[page];
 document.getElementById("other").classList.remove("hidden");
 }
-}
+
 async function saveParty(){
 const name=document.getElementById("pname").value.trim();
-if(!name){alert("اكتب الاسم");return;}
+if(!name){
+document.getElementById("pmessage").textContent="اكتب الاسم أولاً";
+return;
+}
+
 const row={
-name,
+name:name,
 party_type:document.getElementById("ptype").value,
 phone:document.getElementById("pphone").value.trim(),
 address:document.getElementById("paddress").value.trim(),
 notes:document.getElementById("pnotes").value.trim()
 };
-const {error}=await db.from("parties").insert(row);
+
 const msg=document.getElementById("pmessage");
-if(error){msg.textContent="تعذر الحفظ: "+error.message;return;}
+msg.textContent="جارٍ الحفظ...";
+
+try{
+const {error}=await db.from("parties").insert(row);
+if(error){
+msg.textContent="خطأ في الحفظ: "+error.message;
+return;
+}
 msg.textContent="تم الحفظ بنجاح";
-["pname","pphone","paddress","pnotes"].forEach(id=>document.getElementById(id).value="");
-loadParties();
-}
-async function login(){
-const m=document.getElementById("message");
-m.textContent="جارٍ تسجيل الدخول...";
-const {error}=await db.auth.signInWithPassword({
-email:document.getElementById("email").value.trim(),
-password:document.getElementById("password").value
+["pname","pphone","paddress","pnotes"].forEach(id=>{
+document.getElementById(id).value="";
 });
-if(error){m.textContent="خطأ: "+error.message;return;}
-showApp();
+loadParties();
+}catch(error){
+msg.textContent="خطأ: "+error.message;
 }
+}
+
+async function loadParties(){
 const list=document.getElementById("partyList");
-list.innerHTML="<tr><td colspan='3'>جارٍ التحميل...</td></tr>";
-const {data,error}=await db.from("parties").select("name,party_type,phone").order("created_at",{ascending:false});
-if(error){list.innerHTML="<tr><td colspan='3'>خطأ في تحميل البيانات: "+error.message+"</td></tr>";return;}
-list.innerHTML="";
+list.textContent="";
+const {data,error}=await db.from("parties")
+.select("name,party_type,phone")
+.order("created_at",{ascending:false});
+
+if(error){
+list.innerHTML="<tr><td colspan='3'>"+error.message+"</td></tr>";
+return;
+}
+
+if(!data.length){
+list.innerHTML="<tr><td colspan='3'>لا توجد بيانات حتى الآن</td></tr>";
+return;
+}
+
 data.forEach(p=>{
 const tr=document.createElement("tr");
-[p.name,p.party_type,p.phone||"-"].forEach(v=>{
-const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
+[p.name,p.party_type,p.phone||"-"].forEach(value=>{
+const td=document.createElement("td");
+td.textContent=value;
+tr.appendChild(td);
 });
 list.appendChild(tr);
 });
-if(!data.length)list.innerHTML="<tr><td colspan='3'>لا توجد بيانات حتى الآن</td></tr>";
 }
+
 async function logout(){
 await db.auth.signOut();
 document.getElementById("app").classList.add("hidden");
 document.getElementById("login").classList.remove("hidden");
+showError("");
 }
-db.auth.getSession().then(({data})=>{if(data.session)showApp();});
+
+async function checkSession(){
+try{
+const {data,error}=await db.auth.getSession();
+if(error){
+showError("خطأ في الجلسة: "+error.message);
+return;
+}
+if(data.session)showApp();
+}catch(error){
+showError("تعذر فحص الجلسة: "+error.message);
+}
+}
+
+checkSession();
 </script>
 </body>
 </html>
